@@ -1,0 +1,12 @@
+{
+  "run_name": "gepa_optimizer_cpu",
+  "tasks": [
+    {
+      "task_key": "gepa",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/guanyu.chen@databricks.com/medical-video-metagen/experiments/gepa_optimizer/notebook"
+      }
+    }
+  ],
+  "performance_target": "PERFORMANCE_OPTIMIZED"
+}

@@ -1,0 +1,22 @@
+{
+  "run_name": "gepa_optimizer_a10",
+  "tasks": [
+    {
+      "task_key": "gepa",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/guanyu.chen@databricks.com/medical-video-metagen/experiments/gepa_optimizer/notebook"
+      },
+      "environment_key": "gpu_env",
+      "compute": {
+        "hardware_accelerator": "GPU_A10"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "gpu_env",
+      "spec": { "environment_version": "5" }
+    }
+  ],
+  "performance_target": "PERFORMANCE_OPTIMIZED"
+}

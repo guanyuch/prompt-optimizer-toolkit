@@ -1,0 +1,22 @@
+{
+  "run_name": "dspy_optimizer_8xh100",
+  "tasks": [
+    {
+      "task_key": "dspy",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/guanyu.chen@databricks.com/medical-video-metagen/experiments/dspy_optimizer/notebook"
+      },
+      "environment_key": "gpu_env",
+      "compute": {
+        "hardware_accelerator": "GPU_8xH100"
+      }
+    }
+  ],
+  "environments": [
+    {
+      "environment_key": "gpu_env",
+      "spec": { "environment_version": "5" }
+    }
+  ],
+  "performance_target": "PERFORMANCE_OPTIMIZED"
+}

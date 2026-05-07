@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDE / editor
+.vscode/
+.idea/
+.DS_Store
+
+# Local-only outputs (in case anyone clones and runs locally)
+gepa_runs/
+dspy_runs/
+*.log
+.env
