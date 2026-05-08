@@ -35,7 +35,7 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install "dspy-ai>=2.5" "transformers>=4.57" accelerate "torchvision>=0.20" pillow timm einops sentencepiece openai databricks-sdk --quiet
+# MAGIC %pip install "dspy-ai>=2.5" "transformers>=4.57" accelerate "torchvision>=0.20" pillow timm einops sentencepiece openai databricks-sdk pyyaml --quiet
 # MAGIC %restart_python
 
 # COMMAND ----------
@@ -154,6 +154,33 @@ OPTIMIZER = {
     # COPRO
     "breadth": 5, "depth": 3,
 }
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## YAML override (for non-interactive runs)
+
+# COMMAND ----------
+
+dbutils.widgets.text("config_yaml", "", "Path to YAML config (optional)")
+
+_yaml_path = dbutils.widgets.get("config_yaml").strip()
+_inline_eval_data = None
+if _yaml_path:
+    import yaml
+    print(f"Loading config override from {_yaml_path}")
+    with open(_yaml_path) as _f:
+        _cfg = yaml.safe_load(_f) or {}
+    if "output_dir" in _cfg: OUTPUT_DIR = _cfg["output_dir"]
+    if "task" in _cfg: TASK = {**TASK, **_cfg["task"]}
+    if "task_model" in _cfg: TASK_MODEL = {**TASK_MODEL, **_cfg["task_model"]}
+    if "prompt_model" in _cfg: PROMPT_MODEL = {**PROMPT_MODEL, **_cfg["prompt_model"]}
+    if "optimizer" in _cfg: OPTIMIZER = {**OPTIMIZER, **_cfg["optimizer"]}
+    if "train_frac" in _cfg: TRAIN_FRAC = float(_cfg["train_frac"])
+    if "use_chain_of_thought" in _cfg: USE_CHAIN_OF_THOUGHT = bool(_cfg["use_chain_of_thought"])
+    if "eval_data" in _cfg: _inline_eval_data = list(_cfg["eval_data"])
+    print(f"  task: {TASK.get('name')}  optimizer: {OPTIMIZER.get('type')}")
+    print(f"  task_model: {TASK_MODEL}")
 
 # COMMAND ----------
 
@@ -392,8 +419,20 @@ base_program = dspy.ChainOfThought(Signature) if USE_CHAIN_OF_THOUGHT else dspy.
 
 # COMMAND ----------
 
-raw = load_dataset()
-print(f"Loaded {len(raw)} examples")
+# If a YAML provided eval_data inline, use it; otherwise fall back to load_dataset().
+if _inline_eval_data is not None:
+    in_field = TASK["input_field_name"]; out_field = TASK["output_field_name"]
+    raw = []
+    for ex in _inline_eval_data:
+        raw.append({
+            in_field: ex.get("input"),
+            out_field: ex.get("expected"),
+            "id": ex.get("id"),
+        })
+    print(f"Using {len(raw)} examples from YAML config")
+else:
+    raw = load_dataset()
+    print(f"Loaded {len(raw)} examples from in-notebook loader")
 
 def to_example(row):
     in_name = TASK["input_field_name"]

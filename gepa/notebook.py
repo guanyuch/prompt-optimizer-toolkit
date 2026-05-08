@@ -32,7 +32,7 @@
 
 # COMMAND ----------
 
-# MAGIC %pip install "transformers>=4.57" accelerate "torchvision>=0.20" pillow timm einops sentencepiece openai databricks-sdk --quiet
+# MAGIC %pip install "transformers>=4.57" accelerate "torchvision>=0.20" pillow timm einops sentencepiece openai databricks-sdk pyyaml --quiet
 # MAGIC %restart_python
 
 # COMMAND ----------
@@ -154,6 +154,51 @@ OPTIMIZER = {
     "early_stop_patience": 2,       # stop after N rounds with no improvement
     "seed": 42,
 }
+
+# COMMAND ----------
+
+# MAGIC %md
+# MAGIC ## YAML override (for non-interactive runs)
+# MAGIC
+# MAGIC If a YAML config is supplied via the `config_yaml` widget, its values
+# MAGIC override the CONFIG block above. This lets the workbench backend kick
+# MAGIC the notebook off as a Databricks Job with `notebook_params={"config_yaml": "/Volumes/.../<id>.yaml"}`.
+
+# COMMAND ----------
+
+dbutils.widgets.text("config_yaml", "", "Path to YAML config (optional)")
+
+_yaml_path = dbutils.widgets.get("config_yaml").strip()
+if _yaml_path:
+    import yaml
+    print(f"Loading config override from {_yaml_path}")
+    with open(_yaml_path) as _f:
+        _cfg = yaml.safe_load(_f) or {}
+
+    # Top-level overrides
+    if "output_dir" in _cfg:
+        OUTPUT_DIR = _cfg["output_dir"]
+    if "task" in _cfg:
+        TASK = {**TASK, **_cfg["task"]}
+    if "seed_prompt" in _cfg:
+        SEED_PROMPT = _cfg["seed_prompt"]
+    if "task_model" in _cfg:
+        TASK_MODEL = {**TASK_MODEL, **_cfg["task_model"]}
+    if "reflector_model" in _cfg:
+        REFLECTOR_MODEL = {**REFLECTOR_MODEL, **_cfg["reflector_model"]}
+    if "optimizer" in _cfg:
+        OPTIMIZER = {**OPTIMIZER, **_cfg["optimizer"]}
+    if "holdout_frac" in _cfg:
+        HOLDOUT_FRAC = float(_cfg["holdout_frac"])
+
+    # Inline eval data — backend pre-resolves snapshots into this list
+    if "eval_data" in _cfg:
+        EVAL_DATA = list(_cfg["eval_data"])
+    else:
+        EVAL_DATA = None
+    print(f"  task: {TASK.get('name')}  optimizer: {OPTIMIZER.get('reflection_mode')} × {OPTIMIZER.get('n_rounds')} rounds")
+    print(f"  task_model: {TASK_MODEL}")
+    print(f"  reflector:  {REFLECTOR_MODEL}")
 
 # COMMAND ----------
 
